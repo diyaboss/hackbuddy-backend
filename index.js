@@ -16,13 +16,25 @@ import problemStatementRoutes from './routes/problem-statements.js';
 
 const app = express();
 
+// Trust proxy for secure cookies over ngrok/Render
+if (config.nodeEnv === 'production' || config.crossSiteCookie) {
+  app.set('trust proxy', 1);
+}
+
 // Security middleware
 app.use(helmet());
 
-// CORS
+// CORS configuration
 app.use(cors({
-  origin: config.frontendOrigins,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    if (config.frontendOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'ngrok-skip-browser-warning'],
 }));
 
 // Body parser
@@ -30,6 +42,8 @@ app.use(express.json());
 
 // Session setup
 const SqliteStore = sqlite3Store(session);
+const isSecureCookie = config.nodeEnv === 'production' || config.crossSiteCookie;
+
 app.use(session({
   store: new SqliteStore({
     client: db,
@@ -44,8 +58,8 @@ app.use(session({
   cookie: {
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
     httpOnly: true,
-    secure: config.nodeEnv === 'production',
-    sameSite: config.nodeEnv === 'production' ? 'none' : 'lax'
+    secure: isSecureCookie,
+    sameSite: isSecureCookie ? 'none' : 'lax'
   }
 }));
 
