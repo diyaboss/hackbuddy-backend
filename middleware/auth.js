@@ -3,18 +3,23 @@ import fs from 'fs'
 import path from 'path'
 import { config } from '../config/index.js'
 
-export const requireAuth = (req, res, next) => {
+export const requireAuth = async (req, res, next) => {
   if (!req.session || !req.session.userId) {
     return res.status(401).json({ error: 'Unauthorized' })
   }
 
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.session.userId)
-  if (!user) {
-    return res.status(401).json({ error: 'User not found' })
-  }
+  try {
+    const { rows } = await db.query('SELECT * FROM users WHERE id = $1', [req.session.userId])
+    const user = rows[0]
+    if (!user) {
+      return res.status(401).json({ error: 'User not found' })
+    }
 
-  req.user = user
-  next()
+    req.user = user
+    next()
+  } catch (err) {
+    next(err)
+  }
 }
 
 export const requirePhoneNumber = (req, res, next) => {
@@ -25,18 +30,21 @@ export const requirePhoneNumber = (req, res, next) => {
   next()
 }
 
-export const requireProfileComplete = (req, res, next) => {
+export const requireProfileComplete = async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' })
 
-  const profile = db
-    .prepare('SELECT profile_complete FROM profiles WHERE user_id = ?')
-    .get(req.user.id)
+  try {
+    const { rows } = await db.query('SELECT profile_complete FROM profiles WHERE user_id = $1', [req.user.id])
+    const profile = rows[0]
 
-  if (!profile || !profile.profile_complete) {
-    return res.status(403).json({ error: 'Profile completion required' })
+    if (!profile || !profile.profile_complete) {
+      return res.status(403).json({ error: 'Profile completion required' })
+    }
+
+    next()
+  } catch (err) {
+    next(err)
   }
-
-  next()
 }
 
 export const requireAdmin = (req, res, next) => {

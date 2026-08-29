@@ -6,11 +6,11 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "db:migrate": "node db/migrate.js"
   },
   "dependencies": {
-    "better-sqlite3": "^13.0.3",
-    "better-sqlite3-session-store": "^0.1.0",
+    "connect-pg-simple": "^10.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
@@ -18,7 +18,8 @@
     "express-session": "^1.19.0",
     "google-auth-library": "^11.0.2",
     "helmet": "^8.3.0",
-    "libphonenumber-js": "^1.13.12"
+    "libphonenumber-js": "^1.13.12",
+    "pg": "^8.23.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
