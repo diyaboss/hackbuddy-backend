@@ -37,7 +37,7 @@ async function startServer() {
 
   app.use(helmet());
 
-  app.use(cors({
+  const corsOptions = {
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
       if (config.frontendOrigins.includes(origin)) {
@@ -46,8 +46,13 @@ async function startServer() {
       return callback(new Error('Not allowed by CORS'));
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'ngrok-skip-browser-warning'],
-  }));
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    optionsSuccessStatus: 204
+  };
+
+  app.use(cors(corsOptions));
+  app.options(/.*/, cors(corsOptions));
 
   app.use(express.json());
 
