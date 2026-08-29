@@ -1,19 +1,31 @@
+databases:
+  - name: hackbuddy-db
+    plan: free
+
 services:
   - type: web
     name: hackbuddy-backend
-    env: node
+    runtime: node
+    plan: free
     buildCommand: npm install
-    startCommand: node index.js
+    startCommand: npm run db:migrate && node index.js
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 4000
       - key: FRONTEND_ORIGINS
         sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: EMAIL_ACCESS_MODE
+        value: all
+      - key: ALLOWED_EMAIL_DOMAIN
+        value: vitstudent.ac.in
+      - key: ADMIN_CONFIG_PATH
+        value: /etc/secrets/admins.json
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: hackbuddy-db
+          property: connectionString
