@@ -1,10 +1,11 @@
 import express from 'express';
 import { db } from '../db/index.js';
 import { requireAuth, requireProfileComplete } from '../middleware/auth.js';
+import { teamRequestLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
 
-router.post('/', requireAuth, requireProfileComplete, async (req, res) => {
+router.post('/', requireAuth, teamRequestLimiter, requireProfileComplete, async (req, res) => {
   const { receiverId } = req.body;
   const senderId = req.user.id;
 

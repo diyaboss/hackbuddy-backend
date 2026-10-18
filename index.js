@@ -5,6 +5,7 @@ import session from 'express-session';
 import pgSession from 'connect-pg-simple';
 import { db, pool } from './db/index.js';
 import { config } from './config/index.js';
+import { apiLimiter, googleLoginLimiter } from './middleware/rateLimit.js';
 
 import authRoutes from './routes/auth.js';
 import profileRoutes from './routes/profile.js';
@@ -53,6 +54,10 @@ async function startServer() {
 
   app.use(cors(corsOptions));
   app.options(/.*/, cors(corsOptions));
+
+  // Reject excessive traffic before parsing bodies or accessing session storage.
+  app.use('/api', apiLimiter);
+  app.post('/api/auth/google', googleLoginLimiter);
 
   app.use(express.json());
 
